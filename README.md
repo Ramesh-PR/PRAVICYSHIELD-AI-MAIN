@@ -1,79 +1,165 @@
 LIVE:https://privacyshield-ai-puce.vercel.app/
-PrivacyShield AI
-Client-Side PII Detection, Classification & Data Sanitization Platform
+# PrivacyShield AI
 
-PrivacyShield AI is a privacy-first cybersecurity web application that detects, classifies, highlights, compares, and sanitizes Personally Identifiable Information (PII) directly inside your browser. Raw documents, uploaded files, detected sensitive values, and pseudonymization mappings never leave your device.
+PrivacyShield AI is a web application that helps identify and remove sensitive information from text and files. It can detect information such as email addresses, phone numbers, Aadhaar numbers, PAN numbers, IP addresses, and credit card numbers.
 
-Core Privacy Guarantee
-100% Client-Side Processing: All text scanning, validation (Luhn & Verhoeff checksums), redaction, side-by-side diffing, analytics, and .txt/.csv exports execute strictly in browser memory.
-Zero External AI or Document APIs: Deterministic TypeScript engine with Web Worker offloading for large documents (>= 50 KB or > 500 CSV rows).
-RAM-Only Sensitive State: Raw inputs, detected values, and pseudonymization maps live exclusively in volatile memory and are never persisted to localStorage, sessionStorage, IndexedDB, or external servers.
-Privacy Verification Module: Built-in runtime and test-time verification ensuring zero PII leaks across network requests, browser storage, console logs, analytics, and optional Supabase payloads.
-Local-Only Mode by Default: Works completely offline without Supabase credentials. Optional Supabase integration stores only authenticated UI preferences and explicitly consented aggregate integer counts.
-Supported PII Categories
-Category	Validation Method	Notes
-Email (EMAIL)	Pattern & boundary validation	Standard RFC-aligned email addresses
-Phone (PHONE)	Indian mobile validation	+91, 91, 0, or bare 10-digit [6-9] mobile numbers with spacing/hyphen variants
-IP Address (IP_ADDRESS)	Structural IPv4 & IPv6 validators	Strict octet (0–255) and RFC 4291 IPv6 validation
-Indian PAN (PAN)	Complete structural validation	10-char format including 4th-char entity code & 5th-char name initial (format check only, not govt. verified)
-Aadhaar (AADHAAR)	Leading-digit + Verhoeff checksum	12-digit [2-9] format with Verhoeff validation (checksum check only, not UIDAI verified)
-Credit Card (CREDIT_CARD)	Length + Luhn mod-10 checksum	Validates 13–19 digit card sequences and rejects invalid checksums
-Redaction Modes
-Full Mask: Replaces sensitive values with category tokens ([REDACTED_EMAIL], [REDACTED_CREDIT_CARD], etc.) or generic [REDACTED].
-Partial Mask: Preserves strictly bounded verification context (e.g., an****@example.com, XXXXXX3210, 192.168.xxx.xxx, XXXX-XXXX-XXXX-3456).
-Consistent Pseudonymization & Local AI Reply Re-Hydration: Assigns deterministic, category-prefixed RAM-only tokens (USER_01, PHONE_01, CARD_01) consistently across repeated normalized occurrences, resets automatically on new documents, and allows locally restoring pseudonymized AI responses in volatile browser RAM.
-Project Structure
-privacyshield-ai/
-├── frontend/          # React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui
-│   ├── public/        # SVG brand assets
-│   ├── src/
-│   │   ├── components/  # common (incl. ErrorBoundary), layout, editor, detection, redaction, analytics, ui
-│   │   ├── pages/       # HomePage, WorkspacePage, HistoryPage, AboutPage, NotFoundPage
-│   │   ├── services/    # detection (sync + Web Worker), redaction, csv (formula-safe), export, privacy, supabase
-│   │   ├── store/       # Zustand RAM-only workspace store & Zod-validated local stores
-│   │   ├── hooks/       # useSanitizationPipeline, useTheme
-│   │   ├── types/       # Shared TypeScript contracts
-│   │   ├── constants/   # Category metadata, limits, synthetic samples
-│   │   ├── utils/       # Validation (UTF-8 / magic-byte / MIME), formatting, class helpers
-│   │   └── styles/      # WCAG AA design tokens & Tailwind CSS theme
-│   └── tests/         # unit (Vitest), integration (RTL), e2e (Playwright)
-├── backend/           # Optional Supabase config, SQL migrations, RLS & DB types (metadata only)
-├── docs/              # Architecture, Privacy Policy, Security, API & Testing docs
-└── package.json       # Root convenience scripts
-Getting Started
-Prerequisites
-Node.js >= 20.x (tested on Node v24.21.0)
-npm >= 10.x
-Installation
+The main purpose of this project is to make it easier to check documents for personal information before sharing them with others.
+
+## Features
+
+- Detect sensitive information in text.
+- Identify different types of personal information.
+- Highlight detected information.
+- Remove or mask sensitive data.
+- Support full masking, partial masking, and pseudonymization.
+- Upload and process text and CSV files.
+- Compare original text with sanitized text.
+- Export the processed result.
+- View detection results and statistics through the dashboard.
+- Responsive user interface with dark and light themes.
+
+## How it works
+
+Users can paste text or upload a supported file into the application. The application scans the content and identifies possible sensitive information.
+
+After scanning, users can review the detected items and select a sanitization method. The application then generates sanitized text that can be copied or downloaded.
+
+The core detection and sanitization process runs locally in the browser.
+
+## Technologies Used
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Zustand
+- Zod
+- Framer Motion
+- Lucide React
+- Recharts
+- PapaParse
+- Supabase (optional)
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Ramesh-PR/PRAVICYSHIELD-AI-MAIN.git
+```
+
+### 2. Open the project folder
+
+```bash
+cd PRAVICYSHIELD-AI-MAIN
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+If the frontend is inside a separate folder:
+
+```bash
 cd frontend
 npm install
-Environment Variables (Optional)
-PrivacyShield AI runs in Local-Only Mode out of the box. To enable optional Supabase preferences/statistics sync later, copy the example file:
+```
 
-cp frontend/.env.example frontend/.env
-Never commit .env files or API keys.
+### 4. Start the development server
 
-Available Commands (from repository root)
-Command	Description
-npm run dev	Start the Vite development server (http://localhost:5173)
-npm run typecheck	Run strict TypeScript type-checking (tsc -b --noEmit)
-npm run lint	Run ESLint across frontend/
-npm run format:check	Verify Prettier formatting
-npm run test	Run Vitest unit & integration test suites
-npm run test:e2e	Run Playwright end-to-end & privacy tests
-npm run build	Type-check and build production bundle (frontend/dist)
-Documentation
-Architecture Specification
-Privacy Policy
-Security Documentation
-Internal Service & Metadata API
-Testing & Verification Guide
-Backend Metadata Policy
-Deployment (Vercel)
-Root Directory: frontend
-Build Command: npm run build
-Output Directory: dist
-SPA Routing & CSP Headers: Pre-configured in frontend/vercel.json
-Environment Variables (Optional): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (leave blank for Local-Only Mode)
-License
-Built for educational and cybersecurity competition evaluation. Contains zero real personal data; all bundled test datasets are strictly synthetic.
+```bash
+npm run dev
+```
+
+Open the local URL provided by Vite in your browser.
+
+## Redaction Methods
+
+### Full Masking
+
+Replaces the detected information completely.
+
+Example:
+
+```text
+Original: john@example.com
+Result:   [REDACTED_EMAIL]
+```
+
+### Partial Masking
+
+Hides part of the information while keeping some characters visible.
+
+Example:
+
+```text
+Original: john@example.com
+Result:   jo****@example.com
+```
+
+### Pseudonymization
+
+Replaces information with an identifier.
+
+Example:
+
+```text
+Original: John Smith
+Result:   USER_01
+```
+
+## Supported Detection Types
+
+- Email addresses
+- Phone numbers
+- Aadhaar numbers
+- PAN numbers
+- IPv4 addresses
+- IPv6 addresses
+- Credit card numbers
+
+Detection is based on patterns and validation rules. It does not verify information against official databases.
+
+## Privacy
+
+Privacy is an important part of this project. The main text detection and sanitization features are designed to work locally in the browser without sending the original content to an external server.
+
+Users should still avoid uploading sensitive documents to untrusted websites and should verify sanitized results before sharing them.
+
+## Project Structure
+
+```text
+PRIVACYSHIELD-AI/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── hooks/
+│   │   ├── store/
+│   │   ├── utils/
+│   │   └── types/
+│   └── package.json
+├── backend/
+├── docs/
+└── README.md
+```
+
+## Purpose
+
+This project was developed to explore data privacy, sensitive information detection, and data sanitization using web technologies.
+
+It provides a simple way to identify personal information and prepare text for safer sharing.
+
+**Author**
+
+**Ramesh**
+
+GitHub: [Ramesh-PR](https://github.com/Ramesh-PR)
+
+## License
+
+This project is intended for learning and development purposes.
+
